@@ -1,4 +1,4 @@
-# QR code generator with Next.js, FastAPI and AWS S3
+# scan-me-maybe
 
 A web form that turns a URL into a QR code. A Next.js front-end sends the URL to a FastAPI back-end, which draws the code, uploads the PNG to an AWS S3 bucket and returns its address for the page to show.
 
