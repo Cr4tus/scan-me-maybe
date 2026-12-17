@@ -1,7 +1,7 @@
 import { z } from "zod";
 import Image from "next/image";
 
-const QRCode = ({ sourceLink }) => {
+const QRCode = ({ sourceLink, url }) => {
     if (!sourceLink || !z.string().url().safeParse(sourceLink).success) {
         return null;
     }
@@ -9,7 +9,7 @@ const QRCode = ({ sourceLink }) => {
     return (
         <div className={style.container}>
             <h1 className={style.title}>{text.title}</h1>
-            <h2 className={style.url}>{`${sourceLink.split('/').pop().replace(/\.png$/, "")}`}</h2>
+            <h2 className={style.url}>{url}</h2>
             <Image src={sourceLink} alt="QR Code" className={style.image} width={200} height={200} />
         </div>
     );

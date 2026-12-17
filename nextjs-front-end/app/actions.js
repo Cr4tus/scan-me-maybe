@@ -6,7 +6,7 @@ import { z } from "zod";
 export const submitURL = async formData => {
     const userSubmittedURL = formData.get('url');
 
-    const validationResultOfUserInput = z.string().url().safeParse(userSubmittedURL);
+    const validationResultOfUserInput = z.string().url().regex(/^https?:\/\//i).safeParse(userSubmittedURL);
     if (!validationResultOfUserInput.success) {
         throw new Error(`Submitted an invalid URL: ${userSubmittedURL}`);
     }
@@ -24,5 +24,6 @@ export const submitURL = async formData => {
     
     const data = await response.json();
     
-    redirect(`/?qrl=${data.qr_code_url}`, RedirectType.push);
+    const query = new URLSearchParams({ qrl: data.qr_code_url, url: validationResultOfUserInput.data });
+    redirect(`/?${query}`, RedirectType.push);
 };

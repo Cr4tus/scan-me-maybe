@@ -6,7 +6,7 @@ const Page = async params => {
   
   return (
     <main className={style.container}>
-      <QRCode sourceLink={searchParams.qrl} />
+      <QRCode sourceLink={searchParams.qrl} url={searchParams.url} />
       <Form />
     </main>
   );
