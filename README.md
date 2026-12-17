@@ -1,61 +1,51 @@
-# DevOps Project: Next.js, FastAPI, and AWS S3 Integration
+# QR code generator with Next.js, FastAPI and AWS S3
 
-This project showcases a full-stack web application integrating a Next.js front-end with a FastAPI back-end, featuring AWS S3 integration (for scalable storage solutions). The application is containerized using Docker and orchestrated with Docker Compose, demonstrating a comprehensive DevOps workflow.
+A web form that turns a URL into a QR code. A Next.js front-end sends the URL to a FastAPI back-end, which draws the code, uploads the PNG to an AWS S3 bucket and returns its address for the page to show.
 
-## Project Overview
+This is a small learning project for Docker, Docker Compose and GitHub Actions. It has no automated tests, and uploaded images are publicly readable.
 
-- **Front-End**: Developed with [Next.js](https://nextjs.org/), a React-based framework that enables server-side rendering and static site generation for robust and performant user interfaces.
+## Layout
 
-- **Back-End**: Built using [FastAPI](https://fastapi.tiangolo.com/), a modern, fast (high-performance), web framework for building APIs with Python 3.7+.
+- `nextjs-front-end/`: the Next.js app. The form calls the API from a server action.
+- `python-fastapi-s3aws-api/`: the API, with one endpoint, `POST /generate-qr/?url=...`.
+- `docker-compose.yml` and `Makefile`: build and run both containers.
+- `.github/workflows/`: on a push to `main` that changes either app, builds both images and pushes them to Docker Hub as [cr4tus/devops-back-end](https://hub.docker.com/r/cr4tus/devops-back-end) and [cr4tus/devops-front-end](https://hub.docker.com/r/cr4tus/devops-front-end). The published images can be older than the code here.
 
-- **Storage Integration**: Incorporates [AWS S3](https://aws.amazon.com/s3/) for scalable and secure object storage, facilitating efficient handling of user-generated content and static assets.
+## Configuration
 
-- **Containerization**: Utilizes Docker to containerize both front-end and back-end services, ensuring consistency across development and production environments.
+You need an S3 bucket and an access key for a user that may upload to it.
 
-- **Orchestration**: Employs Docker Compose for defining and running multi-container Docker applications, streamlining the development and deployment processes.
+1. The API uploads with the `public-read` ACL, so the bucket must have ACLs enabled and must not block public ACLs. The user needs `s3:PutObject` and `s3:PutObjectAcl`.
+2. Copy `python-fastapi-s3aws-api/.env.example` to `python-fastapi-s3aws-api/.env.local` and fill in the key and bucket name.
+3. In `nextjs-front-end/next.config.mjs`, replace `cr4tus-qr-code-images.s3.amazonaws.com` with `<your-bucket>.s3.amazonaws.com`. Next.js only loads images from hosts listed there.
 
-## Repository Structure
+## Run with Docker Compose
 
-- `nextjs-front-end/`: Contains the Next.js front-end application code.
+```bash
+docker compose up --build
+```
 
-- `python-fastapi-s3aws-api/`: Houses the FastAPI back-end application code.
+Then open http://localhost:3000. These Docker commands were not run when this README was last updated. The same applies to the `make` targets `build-back-end`, `build-front-end` and `run-both`.
 
-- `docker-compose.yml`: Defines the Docker Compose configuration for orchestrating the multi-container application.
+## Run without Docker
 
-- `Makefile`: Provides convenient commands for building & managing the application lifecycle.
+The API needs Python 3.11, the version its Dockerfile uses. The pinned `pillow` does not install on Python 3.14 or newer. The commands below were checked on a newer Python with a newer `pillow` and stubbed AWS calls, not on 3.11 against a real bucket.
 
-## Features
+```bash
+cd python-fastapi-s3aws-api
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn --app-dir ./app main:app --port 8000
+```
 
-- **Responsive UI**: The Next.js front-end delivers a responsive and dynamic user interface, enhancing user experience across devices.
+In a second terminal, start the front-end with Node.js and Yarn:
 
-- **High-Performance API**: The FastAPI back-end ensures rapid responses and efficient handling of API requests.
+```bash
+cd nextjs-front-end
+yarn install --frozen-lockfile
+API_URL=http://localhost:8000/generate-qr/ yarn dev
+```
 
-- **Scalable Storage**: Integration with AWS S3 enables scalable storage solutions, accommodating growing data needs seamlessly.
+## License
 
-- **Containerization**: Dockerization of services ensures environment consistency, simplifies deployment, and enhances scalability.
-
-- **Orchestration**: Docker Compose facilitates the management of multi-container applications, streamlining development workflows.
-
-- **CI/CD Pipeline**:  GitHub Actions automates the process of building and pushing Docker images to Docker Hub, ensuring a smooth deployment workflow.
-
-    - [Back-end (public Docker Hub image)](https://hub.docker.com/repository/docker/cr4tus/devops-back-end/general)
-    - [Front-end (public Docker Hub image)](https://hub.docker.com/repository/docker/cr4tus/devops-front-end/general)
-
-## Getting Started
-
-To set up and run this project locally, follow these steps:
-
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/Cr4tus/devops-docker-nextjs-fastapi-s3aws.git
-   cd devops-docker-nextjs-fastapi-s3aws
-   ```
-
-2. **Set Up Environment Variables**:
-    
-    Create a `.env` file within the `python-fastapi-s3aws-api/` folder & follow the template provided within `.env.example`
-
-3. **Build and Start the Application**:
-    ```bash
-    docker-compose up
-    ```
+[MIT](LICENSE)
