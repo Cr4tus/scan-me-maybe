@@ -1,8 +1,10 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 
-load_dotenv(dotenv_path="/Users/dsabau/.personal/devops-docker-kubernetes-fastapi-nextjs-s3aws/python-fastapi-s3aws-api/.env.local")
+# For local runs. In containers the file is absent and Docker provides the variables.
+load_dotenv(dotenv_path=Path(__file__).resolve().parents[2] / ".env.local")
 
 
 DEFAULT_LOG_MESSAGE_FORMAT = os.getenv("DEFAULT_LOG_MESSAGE_FORMAT")

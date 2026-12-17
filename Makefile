@@ -8,21 +8,22 @@ build-back-end:
 
 .PHONY: run-back-end
 run-back-end:
-	docker run \
-	--name api \
+	docker run --rm \
+	--name back-end \
 	--env-file ./python-fastapi-s3aws-api/.env.local \
 	-p 8000:8000 \
-	api
+	back-end
 
 .PHONY: run-front-end
 run-front-end:
-	docker run \
+	docker run --rm \
 	--name front-end \
-	-e API_URL=http://localhost:8000/generate-qr \
+	--add-host=host.docker.internal:host-gateway \
+	-e API_URL=http://host.docker.internal:8000/generate-qr/ \
 	-p 3000:3000 \
 	front-end
 
 .PHONY: run-both
 run-both:
-	$(MAKE) run-api & \
+	$(MAKE) run-back-end & \
 	$(MAKE) run-front-end
